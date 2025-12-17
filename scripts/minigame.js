@@ -278,7 +278,7 @@ function CreateScene()
     GetObject(index).soundSuccess = CreateSound("success.mp3", false);
 
     // --- Background Music ---
-    music = new Audio("background.mp3");
+    music = new Audio("sounds/background.mp3");
     music.loop = true;
     if(!isMuted) music.play();  // se reproduce automáticamente al cargar la escena
 
