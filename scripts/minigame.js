@@ -169,57 +169,62 @@ function GenerateMemoryTable()
 
 function SetState(nextState)
 {
-	if(state == stateWelcome)
-	{
-		HideSprite(welcomeImage.sprite);
-		HideSprite(startButton.sprite);
-	}
-	else if(state == stateSuccess)
-	{
-		HideSprite(successImage.sprite);
-		HideSprite(retryButton.sprite);
-	}
-	else if(state == statePlaying)
-	{
-		for(var i = 0; i < panels.length; i++)
-			HideSprite(panels[i].sprite);
+    // Ocultar elementos del estado anterior
+    if(state == stateWelcome)
+    {
+        HideSprite(welcomeImage.sprite);
+        HideSprite(startButton.sprite);
+    }
+    else if(state == stateSuccess)
+    {
+        HideSprite(successImage.sprite);
+        HideSprite(retryButton.sprite);
+    }
+    else if(state == statePlaying)
+    {
+        for(var i = 0; i < panels.length; i++)
+            HideSprite(panels[i].sprite);
 
-		if(music && !music.paused)
-			music.pause();
-	}
+        // --- ELIMINAMOS EL PAUSE AUTOMÁTICO ---
+        // if(music && !music.paused)
+        //     music.pause();
+    }
 
-	if(nextState == stateWelcome)
-	{
-		ShowSprite(welcomeImage.sprite);
-		ShowSprite(startButton.sprite);
-	}
-	else if(nextState == statePlaying)
-	{
-		currentLives = maxLives;
-		if(livesCounterHTML)
-			livesCounterHTML.textContent = "Vidas: " + currentLives;
+    // Mostrar elementos del nuevo estado
+    if(nextState == stateWelcome)
+    {
+        ShowSprite(welcomeImage.sprite);
+        ShowSprite(startButton.sprite);
+    }
+    else if(nextState == statePlaying)
+    {
+        currentLives = maxLives;
+        if(livesCounterHTML)
+            livesCounterHTML.textContent = "Vidas: " + currentLives;
 
-		GenerateMemoryTable();
+        GenerateMemoryTable();
 
-		for(var i = 0; i < panels.length; i++)
-		{
-			panels[i].spriteOn = CreateSprite("L" + panels[i].value + ".png");
-			HideSprite(panels[i].spriteOn);
-			panels[i].sprite = panels[i].spriteOff;
-			ShowSprite(panels[i].sprite);
-		}
+        for(var i = 0; i < panels.length; i++)
+        {
+            panels[i].spriteOn = CreateSprite("L" + panels[i].value + ".png");
+            HideSprite(panels[i].spriteOn);
+            panels[i].sprite = panels[i].spriteOff;
+            ShowSprite(panels[i].sprite);
+        }
 
-		if(music && !isMuted)
-			music.play();
-	}
-	else if(nextState == stateSuccess)
-	{
-		ShowSprite(successImage.sprite);
-		ShowSprite(retryButton.sprite);
-	}
+        // --- Reproducir música solo si no está muteada y estaba pausada ---
+        if(music && !isMuted && music.paused)
+            music.play();
+    }
+    else if(nextState == stateSuccess)
+    {
+        ShowSprite(successImage.sprite);
+        ShowSprite(retryButton.sprite);
+    }
 
-	state = nextState;
+    state = nextState;
 }
+
 
 ///////////////////////////////////////////////////
 //              CREATE SCENE                     //
@@ -227,70 +232,80 @@ function SetState(nextState)
 
 function CreateScene()
 {
-	var index;
+    var index;
 
-	index = CreateObject("image-welcome", objectTypeImage, 200, 200, 400, 200);
-	welcomeImage = GetObject(index);
-	welcomeImage.sprite = CreateSprite("welcome.png");
-	HideSprite(welcomeImage.sprite);
+    // --- Welcome Image & Start Button ---
+    index = CreateObject("image-welcome", objectTypeImage, 200, 200, 400, 200);
+    welcomeImage = GetObject(index);
+    welcomeImage.sprite = CreateSprite("welcome.png");
+    HideSprite(welcomeImage.sprite);
 
-	index = CreateObject("button-start", objectTypeButton, 300, 400, 200, 100);
-	startButton = GetObject(index);
-	startButton.sprite = CreateSprite("button-start.png");
-	HideSprite(startButton.sprite);
+    index = CreateObject("button-start", objectTypeButton, 300, 400, 200, 100);
+    startButton = GetObject(index);
+    startButton.sprite = CreateSprite("button-start.png");
+    HideSprite(startButton.sprite);
 
-	index = CreateObject("image-success", objectTypeImage, 200, 200, 400, 200);
-	successImage = GetObject(index);
-	successImage.sprite = CreateSprite("success.png");
-	HideSprite(successImage.sprite);
+    // --- Success Image & Retry Button ---
+    index = CreateObject("image-success", objectTypeImage, 200, 200, 400, 200);
+    successImage = GetObject(index);
+    successImage.sprite = CreateSprite("success.png");
+    HideSprite(successImage.sprite);
 
-	index = CreateObject("button-retry", objectTypeButton, 300, 400, 300, 100);
-	retryButton = GetObject(index);
-	retryButton.sprite = CreateSprite("button-retry.png");
-	HideSprite(retryButton.sprite);
+    index = CreateObject("button-retry", objectTypeButton, 300, 400, 300, 100);
+    retryButton = GetObject(index);
+    retryButton.sprite = CreateSprite("button-retry.png");
+    HideSprite(retryButton.sprite);
 
-	table = [];
-	panels = [];
-	for(var i = 0; i < 4; i++)
-	{
-		table.push([]);
-		for(var j = 0; j < 4; j++)
-		{
-			table[i].push(false);
-			index = CreateObject("panel-"+i+"-"+j, objectTypePanel, 300 + j*64, 150 + i*64, 64, 64);
-			var p = GetObject(index);
-			p.row = i;
-			p.column = j;
-			panels.push(p);
-		}
-	}
+    // --- Panels ---
+    table = [];
+    panels = [];
+    for(var i = 0; i < 4; i++)
+    {
+        table.push([]);
+        for(var j = 0; j < 4; j++)
+        {
+            table[i].push(false);
+            index = CreateObject("panel-"+i+"-"+j, objectTypePanel, 300 + j*64, 150 + i*64, 64, 64);
+            var p = GetObject(index);
+            p.row = i;
+            p.column = j;
+            panels.push(p);
+        }
+    }
 
-	index = CreateObject("manager", objectTypeManager, 0, 0, 0, 0);
-	GetObject(index).soundSuccess = CreateSound("success.mp3", false);
+    // --- Manager ---
+    index = CreateObject("manager", objectTypeManager, 0, 0, 0, 0);
+    GetObject(index).soundSuccess = CreateSound("success.mp3", false);
 
-	music = new Audio("background.mp3");
-	music.loop = true;
+    // --- Background Music ---
+    music = new Audio("background.mp3");
+    music.loop = true;
+    if(!isMuted) music.play();  // se reproduce automáticamente al cargar la escena
 
-	muteButtonHTML = document.getElementById("muteButton");
-	muteButtonHTML.addEventListener("click", function() {
-		isMuted = !isMuted;
-		if(isMuted) {
-			music.pause();
-			muteButtonHTML.textContent = "🔇";
-		} else {
-			if(state === statePlaying)
-				music.play();
-			muteButtonHTML.textContent = "🔊";
-		}
-	});
+    // --- Mute Button ---
+    muteButtonHTML = document.getElementById("muteButton");
+    muteButtonHTML.addEventListener("click", function() {
+        isMuted = !isMuted;
+        if(isMuted) {
+            music.pause();
+            muteButtonHTML.textContent = "🔇";
+        } else {
+            music.play();
+            muteButtonHTML.textContent = "🔊";
+        }
+    });
 
-	livesCounterHTML = document.getElementById("livesCounter");
-	if(livesCounterHTML)
-		livesCounterHTML.textContent = "Vidas: " + currentLives;
+    // --- Lives Counter ---
+    livesCounterHTML = document.getElementById("livesCounter");
+    if(livesCounterHTML)
+        livesCounterHTML.textContent = "Vidas: " + currentLives;
 
-	state = stateUndefined;
-	SetState(stateWelcome);
+    // --- Initial State ---
+    state = stateUndefined;
+    SetState(stateWelcome);
 }
+
+
 
 ///////////////////////////////////////////////////
 //              START OBJECT                     //
