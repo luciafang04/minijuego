@@ -69,7 +69,7 @@ var objectTypeButton = 3;
 //              GLOBAL VARIABLES                 //
 ///////////////////////////////////////////////////
 
-var music; // Objeto Audio nativo
+var music;
 
 var welcomeImage;
 var startButton;
@@ -87,21 +87,17 @@ var stateWelcome = 2;
 
 var state;
 
-// MEMORY
 var firstPanel = null;
 var secondPanel = null;
 var lockInput = false;
 
-// WAIT SYSTEM
 var pendingHide = false;
 var waitTime = 0;
 var waitMax = 1.0;
 
-// VOLUMEN / MUTE
 var isMuted = false;
 var muteButtonHTML;
 
-// VIDAS
 var maxLives = 5;
 var currentLives = maxLives;
 var livesCounterHTML;
@@ -199,7 +195,6 @@ function SetState(nextState)
 	}
 	else if(nextState == statePlaying)
 	{
-		// Reset vidas al iniciar
 		currentLives = maxLives;
 		if(livesCounterHTML)
 			livesCounterHTML.textContent = "Vidas: " + currentLives;
@@ -234,7 +229,6 @@ function CreateScene()
 {
 	var index;
 
-	// IMAGEN DE BIENVENIDA Y BOTONES
 	index = CreateObject("image-welcome", objectTypeImage, 200, 200, 400, 200);
 	welcomeImage = GetObject(index);
 	welcomeImage.sprite = CreateSprite("welcome.png");
@@ -255,7 +249,6 @@ function CreateScene()
 	retryButton.sprite = CreateSprite("button-retry.png");
 	HideSprite(retryButton.sprite);
 
-	// PANEL DE JUEGO
 	table = [];
 	panels = [];
 	for(var i = 0; i < 4; i++)
@@ -272,15 +265,12 @@ function CreateScene()
 		}
 	}
 
-	// MANAGER
 	index = CreateObject("manager", objectTypeManager, 0, 0, 0, 0);
 	GetObject(index).soundSuccess = CreateSound("success.mp3", false);
 
-	// MÚSICA → solo Audio nativo
 	music = new Audio("background.mp3");
 	music.loop = true;
 
-	// BOTÓN MUTE HTML
 	muteButtonHTML = document.getElementById("muteButton");
 	muteButtonHTML.addEventListener("click", function() {
 		isMuted = !isMuted;
@@ -294,7 +284,6 @@ function CreateScene()
 		}
 	});
 
-	// REFERENCIA CONTADOR VIDAS
 	livesCounterHTML = document.getElementById("livesCounter");
 	if(livesCounterHTML)
 		livesCounterHTML.textContent = "Vidas: " + currentLives;
@@ -345,7 +334,6 @@ function UpdateObject(index)
 				lockInput = false;
 				pendingHide = false;
 
-				// RESTAR VIDA
 				currentLives--;
 				if(currentLives < 0) currentLives = 0;
 				if(livesCounterHTML)
